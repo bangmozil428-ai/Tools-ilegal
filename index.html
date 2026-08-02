@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VarnaxVloid ⸞ execX</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+        
+        body {
+            font-family: 'Orbitron', monospace;
+            background: #0a0a0a;
+            color: #00ff88;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        /* Background Matrix Effect */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(ellipse at center, rgba(0,255,136,0.03) 0%, transparent 70%),
+                repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,255,136,0.01) 2px, rgba(0,255,136,0.01) 4px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ========== LOGIN SCREEN ========== */
+        #loginScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1000;
+            background: #0a0a0a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        #loginScreen.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.95);
+        }
+
+        .login-container {
+            background: rgba(0, 255, 136, 0.03);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            padding: 40px 30px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 60px rgba(0, 255, 136, 0.05);
+        }
+        .login-container::before {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: -1px;
+            right: -1px;
+            bottom: -1px;
+            border: 1px solid rgba(0, 255, 136, 0.1);
+            pointer-events: none;
+            animation: borderPulse 3s infinite;
+        }
+        @keyframes borderPulse {
+            0%,100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        .login-logo {
+            font-size: 28px;
+            font-weight: 900;
+            color: #00ff88;
+            text-shadow: 0 0 30px rgba(0, 255, 136, 0.3);
+            letter-spacing: 4px;
+            margin-bottom: 5px;
+        }
+        .login-logo span {
+            color: #ffffff;
+            opacity: 0.2;
+        }
+        .login-sub {
+            font-size: 11px;
+            color: rgba(0, 255, 136, 0.4);
+            letter-spacing: 6px;
+            margin-bottom: 30px;
+            font-weight: 400;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 14px 16px;
+            margin: 8px 0;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(0, 255, 136, 0.15);
+            color: #00ff88;
+            font-family: 'Orbitron', monospace;
+            font-size: 13px;
+            transition: all 0.3s;
+            outline: none;
+            letter-spacing: 1px;
+        }
+        .login-input:focus {
+            border-color: #00ff88;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.1);
+        }
+        .login-input::placeholder {
+            color: rgba(0, 255, 136, 0.2);
+            letter-spacing: 2px;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            margin-top: 15px;
+            background: transparent;
+            border: 1px solid #00ff88;
+            color: #00ff88;
+            font-family: 'Orbitron', monospace;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            letter-spacing: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+        .login-btn:hover {
+            background: #00ff88;
+            color: #0a0a0a;
+            box-shadow: 0 0 40px rgba(0, 255, 136, 0.2);
+        }
+        .login-btn:active {
+            transform: scale(0.97);
+        }
+
+        .login-error {
+            color: #ff0044;
+            font-size: 11px;
+            margin-top: 10px;
+            min-height: 20px;
+            letter-spacing: 1px;
+        }
+
+        .login-footer {
+            margin-top: 20px;
+            font-size: 9px;
+            color: rgba(0, 255, 136, 0.15);
+            letter-spacing: 3px;
+        }
+
+        /* ========== MAIN APP ========== */
+        #mainApp {
+            display: none;
+            width: 100%;
+            height: 100vh;
+            position: relative;
+            z-index: 1;
+            background: #0a0a0a;
+            flex-direction: column;
+        }
+        #mainApp.active {
+            display: flex;
+        }
+
+        /* Video Intro Overlay */
+        #videoOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 999;
+            background: #0a0a0a;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+        #videoOverlay.active {
+            display: flex;
+        }
+        #videoOverlay video {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        #videoOverlay .skip-btn {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            padding: 10px 25px;
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            color: #00ff88;
+            font-family: 'Orbitron', monospace;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.3s;
+            letter-spacing: 2px;
+        }
+        #videoOverlay .skip-btn:hover {
+            background: #00ff88;
+            color: #0a0a0a;
+        }
+
+        /* ========== HEADER ========== */
+        .app-header {
+            padding: 15px 20px 10px;
+            border-bottom: 1px solid rgba(0, 255, 136, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        .app-header .left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .app-header .logo {
+            font-size: 16px;
+            font-weight: 900;
+            color: #00ff88;
+            letter-spacing: 2px;
+        }
+        .app-header .logo span {
+            color: #ffffff;
+            opacity: 0.2;
+        }
+        .app-header .user-badge {
+            font-size: 9px;
+            padding: 3px 10px;
+            border: 1px solid rgba(0, 255, 136, 0.15);
+            color: rgba(0, 255, 136, 0.6);
+            letter-spacing: 2px;
+        }
+        .app-header .user-badge.developer {
+            border-color: #ff8800;
+            color: #ff8800;
+        }
+        .app-header .time {
+            font-size: 10px;
+            color: rgba(0, 255, 136, 0.3);
+            letter-spacing: 1px;
+        }
+
+        /* ========== WELCOME SECTION ========== */
+        .welcome-section {
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(0, 255, 136, 0.05);
+            flex-shrink: 0;
+        }
+        .welcome-section .greeting {
+            font-size: 11px;
+            color: rgba(0, 255, 136, 0.3);
+            letter-spacing: 2px;
+        }
+        .welcome-section .user-name {
+            font-size: 22px;
+            font-weight: 900;
+            color: #00ff88;
+            text-shadow: 0 0 30px rgba(0, 255, 136, 0.1);
+            margin: 5px 0;
+        }
+        .welcome-section .user-name span {
+            color: rgba(255,255,255,0.1);
+            font-weight: 400;
+        }
+        .welcome-section .user-role {
+            font-size: 10px;
+            color: rgba(0, 255, 136, 0.2);
+            letter-spacing: 3px;
+        }
+        .welcome-section .user-role.dev {
+            color: #ff8800;
+        }
+
+        /* Status Bar - TANPA BANNER */
+        .status-bar {
+            display: flex;
+            gap: 20px;
+            padding: 12px 20px;
+            border-bottom: 1px solid rgba(0, 255, 136, 0.05);
+            flex-shrink: 0;
+            flex-wrap: wrap;
+        }
+        .status-item {
+            font-size: 9px;
+            color: rgba(0, 255, 136, 0.3);
+            letter-spacing: 1px;
+        }
+        .status-item strong {
+            color: #00ff88;
+            font-weight: 400;
+        }
+        .status-item .highlight {
+            color: #ff8800;
+        }
+
+        /* ========== CONTENT AREA ========== */
+        .content-area {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        /* ========== BOTTOM NAV ========== */
+        .bottom-nav {
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            border-top: 1px solid rgba(0, 255, 136, 0.05);
+            flex-shrink: 0;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(10px);
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            color: rgba(0, 255, 136, 0.2);
+            font-size: 8px;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s;
+            padding: 5px 15px;
+            border: none;
+            background: transparent;
+            font-family: 'Orbitron', monospace;
+        }
+        .nav-item:hover, .nav-item.active {
+            color: #00ff88;
+        }
+        .nav-item .icon {
+            font-size: 18px;
+        }
+
+        /* ========== TOOLS GRID ========== */
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 12px;
+            margin-top: 15px;
+        }
+        .tool-card {
+            background: rgba(0, 255, 136, 0.03);
+            border: 1px solid rgba(0, 255, 136, 0.08);
+            padding: 15px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-radius: 4px;
+        }
+        .tool-card:hover {
+            background: rgba(0, 255, 136, 0.08);
+            border-color: rgba(0, 255, 136, 0.2);
+            transform: translateY(-2px);
+        }
+        .tool-card .icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+        .tool-card .name {
+            font-size: 9px;
+            color: rgba(0, 255, 136, 0.6);
+            letter-spacing: 1px;
+        }
+
+        /* ========== MEMBER MANAGEMENT (Developer Only) ========== */
+        .member-section {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px solid rgba(255, 136, 0, 0.1);
+            background: rgba(255, 136, 0, 0.02);
+        }
+        .member-section .title {
+            font-size: 11px;
+            color: #ff8800;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+        .member-list {
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        .member-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(0, 255, 136, 0.05);
+            font-size: 10px;
+            color: rgba(0, 255, 136, 0.5);
+        }
+        .member-item .role-tag {
+            color: rgba(255, 136, 0, 0.5);
+            font-size: 8px;
+            letter-spacing: 1px;
+        }
+        .member-item .role-tag.member {
+            color: rgba(0, 255, 136, 0.3);
+        }
+
+        .create-member {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        .create-member input {
+            flex: 1;
+            min-width: 100px;
+            padding: 8px 12px;
+            background: rgba(0,0,0,0.6);
+            border: 1px solid rgba(255, 136, 0, 0.15);
+            color: #00ff88;
+            font-family: 'Orbitron', monospace;
+            font-size: 10px;
+            outline: none;
+        }
+        .create-member input:focus {
+            border-color: #ff8800;
+        }
+        .create-member button {
+            padding: 8px 15px;
+            background: transparent;
+            border: 1px solid #ff8800;
+            color: #ff8800;
+            font-family: 'Orbitron', monospace;
+            font-size: 9px;
+            cursor: pointer;
+            transition: all 0.3s;
+            letter-spacing: 1px;
+        }
+        .create-member button:hover {
+            background: #ff8800;
+            color: #0a0a0a;
+        }
+
+        /* ========== SCROLLBAR ========== */
+        ::-webkit-scrollbar { width: 3px; }
+        ::-webkit-scrollbar-track { background: #0a0a0a; }
+        ::-webkit-scrollbar-thumb { background: rgba(0, 255, 136, 0.2); }
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 480px) {
+            .login-container { padding: 30px 20px; }
+            .login-logo { font-size: 22px; }
+            .app-header .logo { font-size: 13px; }
+            .welcome-section .user-name { font-size: 18px; }
+            .tools-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            padding: 10px 25px;
+            color: #00ff88;
+            font-size: 10px;
+            letter-spacing: 1px;
+            display: none;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+        .toast.show { display: block; animation: fadeInUp 0.3s ease; }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+            to { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ==================== TOAST ==================== -->
+<div class="toast" id="toast"></div>
+
+<!-- ==================== LOGIN SCREEN ==================== -->
+<div id="loginScreen">
+    <div class="login-container">
+        <div class="login-logo">Varnax<span>Vloid</span></div>
+        <div class="login-sub">⸞ execX</div>
+        <div style="font-size:10px;color:rgba(0,255,136,0.1);margin-bottom:25px;letter-spacing:4px;">Powered by @JustRxVz</div>
+        
+        <input class="login-input" id="loginUsername" type="text" placeholder="USERNAME" autocomplete="off">
+        <input class="login-input" id="loginPassword" type="password" placeholder="PASSWORD">
+        
+        <button class="login-btn" onclick="handleLogin()">→ ENTER</button>
+        <div class="login-error" id="loginError"></div>
+        
+        <div class="login-footer">SECURE LOGIN • V3 GEN 3</div>
+    </div>
+</div>
+
+<!-- ==================== VIDEO INTRO ==================== -->
+<div id="videoOverlay">
+    <video id="introVideo" autoplay muted playsinline>
+        <source src="https://ar-hosting.pages.dev/1785144623792.mp4" type="video/mp4">
+    </video>
+    <button class="skip-btn" onclick="skipVideo()">⏭ SKIP</button>
+</div>
+
+<!-- ==================== MAIN APP ==================== -->
+<div id="mainApp">
+    <!-- Header -->
+    <div class="app-header">
+        <div class="left">
+            <div class="logo">Varnax<span>Vloid</span></div>
+            <div class="user-badge" id="userBadge">MEMBER</div>
+        </div>
+        <div class="time" id="headerTime">--:--:--</div>
+    </div>
+
+    <!-- Welcome -->
+    <div class="welcome-section">
+        <div class="greeting" id="greetingText">Good Evening,</div>
+        <div class="user-name" id="userNameDisplay">User <span>@user</span></div>
+        <div class="user-role" id="userRoleDisplay">MEMBER</div>
+    </div>
+
+    <!-- Status Bar - TANPA BANNER -->
+    <div class="status-bar">
+        <div class="status-item">📡 ACTIVE UNTIL <strong>2029-04-23</strong></div>
+        <div class="status-item">⚡ <strong id="batteryStatus">100%</strong> Remaining</div>
+        <div class="status-item">👥 <strong id="memberCount">0</strong> Members</div>
+    </div>
+
+    <!-- Content Area -->
+    <div class="content-area" id="contentArea">
+        <!-- Tools -->
+        <div style="font-size:10px;color:rgba(0,255,136,0.2);letter-spacing:2px;margin-bottom:10px;">⚡ TOOLS</div>
+        <div class="tools-grid" id="toolsGrid">
+            <div class="tool-card" onclick="showToast('🔧 Home')"><div class="icon">🏠</div><div class="name">HOME</div></div>
+            <div class="tool-card" onclick="showToast('💬 WhatsApp')"><div class="icon">💬</div><div class="name">WHATSAPP</div></div>
+            <div class="tool-card" onclick="showToast('🐀 Rat')"><div class="icon">🐀</div><div class="name">RAT</div></div>
+            <div class="tool-card" onclick="showToast('📋 Info')"><div class="icon">📋</div><div class="name">INFO</div></div>
+            <div class="tool-card" onclick="showToast('🛠️ Tools')"><div class="icon">🛠️</div><div class="name">TOOLS</div></div>
+            <div class="tool-card" onclick="showToast('📡 NetKill')"><div class="icon">📡</div><div class="name">NETKILL</div></div>
+        </div>
+
+        <!-- Member Management (Developer Only) -->
+        <div class="member-section" id="memberSection" style="display:none;">
+            <div class="title">👑 DEVELOPER • MEMBER MANAGEMENT</div>
+            <div class="member-list" id="memberList"></div>
+            <div class="create-member">
+                <input id="newMemberName" placeholder="NEW MEMBER USERNAME">
+                <input id="newMemberPass" placeholder="PASSWORD" type="password">
+                <button onclick="createMember()">+ CREATE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Nav -->
+    <div class="bottom-nav">
+        <button class="nav-item active" onclick="switchTab('home')"><span class="icon">🏠</span>HOME</button>
+        <button class="nav-item" onclick="switchTab('wa')"><span class="icon">💬</span>WA</button>
+        <button class="nav-item" onclick="switchTab('rat')"><span class="icon">🐀</span>RAT</button>
+        <button class="nav-item" onclick="switchTab('info')"><span class="icon">📋</span>INFO</button>
+        <button class="nav-item" onclick="switchTab('tools')"><span class="icon">🛠️</span>TOOLS</button>
+    </div>
+</div>
+
+<script>
+// ======================== DATA ========================
+// AKUN: Rizz + Rixz (Developer), Member1 & Member2
+let users = [
+    { username: 'Rizz', password: 'admin123', role: 'developer' },
+    { username: 'Rixz', password: '123', role: 'developer' },
+    { username: 'Member1', password: 'member123', role: 'member' },
+    { username: 'Member2', password: 'member456', role: 'member' }
+];
+
+let currentUser = null;
+let isLoggedIn = false;
+
+// ======================== LOGIN ========================
+function handleLogin() {
+    const username = document.getElementById('loginUsername').value.trim();
+    const password = document.getElementById('loginPassword').value.trim();
+    const error = document.getElementById('loginError');
+
+    if (!username || !password) {
+        error.textContent = '⚠️ ISI USERNAME & PASSWORD!';
+        return;
+    }
+
+    const user = users.find(u => u.username.toLowerCase() === username.toLowerCase() && u.password === password);
+
+    if (!user) {
+        error.textContent = '❌ USERNAME ATAU PASSWORD SALAH!';
+        return;
+    }
+
+    error.textContent = '';
+    currentUser = user;
+    isLoggedIn = true;
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('mainApp').classList.add('active');
+    
+    showVideoIntro();
+    initApp();
+}
+
+// ======================== VIDEO INTRO ========================
+function showVideoIntro() {
+    const overlay = document.getElementById('videoOverlay');
+    overlay.classList.add('active');
+    const video = document.getElementById('introVideo');
+    video.currentTime = 0;
+    video.play().catch(() => {});
+    
+    setTimeout(() => {
+        if (overlay.classList.contains('active')) {
+            skipVideo();
+        }
+    }, 8000);
+}
+
+function skipVideo() {
+    const overlay = document.getElementById('videoOverlay');
+    overlay.classList.remove('active');
+    const video = document.getElementById('introVideo');
+    video.pause();
+}
+
+// ======================== INIT APP ========================
+function initApp() {
+    const isDev = currentUser.role === 'developer';
+    
+    const badge = document.getElementById('userBadge');
+    badge.textContent = isDev ? '👑 DEVELOPER' : 'MEMBER';
+    badge.className = 'user-badge' + (isDev ? ' developer' : '');
+    
+    document.getElementById('userNameDisplay').innerHTML = `${currentUser.username} <span>@${currentUser.username.toLowerCase()}</span>`;
+    const roleDisplay = document.getElementById('userRoleDisplay');
+    roleDisplay.textContent = isDev ? '👑 FOUNDER_DEV' : 'MEMBER';
+    roleDisplay.className = 'user-role' + (isDev ? ' dev' : '');
+    
+    const hour = new Date().getHours();
+    let greet = 'Good Evening';
+    if (hour < 12) greet = 'Good Morning';
+    else if (hour < 17) greet = 'Good Afternoon';
+    document.getElementById('greetingText').textContent = greet + ',';
+    
+    document.getElementById('memberSection').style.display = isDev ? 'block' : 'none';
+    
+    updateMemberCount();
+    renderMemberList();
+    
+    updateClock();
+    setInterval(updateClock, 1000);
+    
+    updateBattery();
+    setInterval(updateBattery, 5000);
+    
+    showToast(`✅ Welcome, ${currentUser.username}!`);
+}
+
+// ======================== CLOCK ========================
+function updateClock() {
+    const now = new Date();
+    document.getElementById('headerTime').textContent = now.toLocaleTimeString('id-ID', { hour12: false });
+}
+
+// ======================== BATTERY ========================
+function updateBattery() {
+    const val = Math.floor(Math.random() * 30) + 70;
+    document.getElementById('batteryStatus').textContent = val + '%';
+}
+
+// ======================== MEMBER MANAGEMENT ========================
+function updateMemberCount() {
+    const members = users.filter(u => u.role === 'member');
+    document.getElementById('memberCount').textContent = members.length;
+}
+
+function renderMemberList() {
+    const list = document.getElementById('memberList');
+    const members = users.filter(u => u.role === 'member');
+    
+    if (members.length === 0) {
+        list.innerHTML = '<div style="color:rgba(0,255,136,0.2);font-size:9px;padding:10px 0;letter-spacing:1px;">Belum ada member</div>';
+        return;
+    }
+    
+    list.innerHTML = members.map((m, i) => `
+        <div class="member-item">
+            <span>👤 ${m.username}</span>
+            <span class="role-tag member">MEMBER</span>
+        </div>
+    `).join('');
+}
+
+function createMember() {
+    if (currentUser.role !== 'developer') {
+        showToast('❌ Hanya Developer yang bisa create member!');
+        return;
+    }
+    
+    const name = document.getElementById('newMemberName').value.trim();
+    const pass = document.getElementById('newMemberPass').value.trim();
+    
+    if (!name || !pass) {
+        showToast('⚠️ Isi username & password!');
+        return;
+    }
+    
+    if (users.find(u => u.username.toLowerCase() === name.toLowerCase())) {
+        showToast('❌ Username sudah ada!');
+        return;
+    }
+    
+    users.push({ username: name, password: pass, role: 'member' });
+    document.getElementById('newMemberName').value = '';
+    document.getElementById('newMemberPass').value = '';
+    
+    updateMemberCount();
+    renderMemberList();
+    showToast(`✅ Member ${name} berhasil dibuat!`);
+}
+
+// ======================== BOTTOM NAV ========================
+function switchTab(tab) {
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    event.target.closest('.nav-item').classList.add('active');
+    showToast(`📱 Tab: ${tab.toUpperCase()}`);
+}
+
+// ======================== TOAST ========================
+function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toast._timeout);
+    toast._timeout = setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// ======================== KEYBOARD SHORTCUT ========================
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+        if (!document.getElementById('loginScreen').classList.contains('hidden')) {
+            handleLogin();
+        }
+    }
+});
+
+// ======================== AUTO FOCUS ========================
+window.onload = function() {
+    document.getElementById('loginUsername').focus();
+};
+
+console.log('🔥 VarnaxVloid ⸞ execX LOADED!');
+console.log('👑 Developer: Rizz (admin123)');
+console.log('👑 Developer: Rixz (123)');
+console.log('👤 Member1: member123');
+console.log('👤 Member2: member456');
+</script>
+</body>
+</html>
